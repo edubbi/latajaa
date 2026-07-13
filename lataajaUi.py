@@ -1,56 +1,43 @@
 import streamlit as st
 import yt_dlp
 import os
-from pydub import AudioSegment
-
-def process_audio(filename):
-    # Käytetään Pydubia äänen käsittelyyn
-    audio = AudioSegment.from_file(filename)
-    
-    # Esimerkki: Normalisoidaan äänenvoimakkuus (tasaa äänet)
-    normalized_audio = audio.normalize()
-    
-    # Tallennetaan muokattu versio
-    output_filename = "valmis_" + filename
-    normalized_audio.export(output_filename, format="mp3")
-    return output_filename
 
 def download_audio(url):
+    # Käytetään laajennettuja headereita, jotka matkivat selainta
     ydl_opts = {
         'format': 'bestaudio/best',
         'noplaylist': True,
-        'username': 'oauth2', 
-        'password': '',
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'http_headers': {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        },
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': 'mp3',
             'preferredquality': '192',
         }],
-        'outtmpl': 'raw_audio.mp3',
+        'outtmpl': 'song.mp3',
     }
     
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
-        return 'raw_audio.mp3'
+        return 'song.mp3'
 
-st.title("MP3 Lataaja + Pydub-muokkaus 🎵")
-url = st.text_input("https://www.youtube.com/watch?v=DTHOg30pMlE")
+st.title("MP3 Lataaja 🎵")
+url = st.text_input("YouTube URL:")
 
-if st.button("Lataa ja käsittele"):
+if st.button("Lataa MP3"):
     if url:
         try:
-            with st.spinner("Ladataan ja muokataan ääntä..."):
-                # 1. Lataus
-                raw_file = download_audio(url)
-                
-                # 2. Pydub-käsittely
-                final_file = process_audio(raw_file)
-                
-                # 3. Latausmahdollisuus
-                with open(final_file, "rb") as f:
-                    st.download_button("Lataa käsitelty MP3", f, file_name="kappale.mp3")
-                    
-                st.success("Valmis!")
+            with st.spinner("Ladataan..."):
+                filename = download_audio(url)
+                if os.path.exists(filename):
+                    with open(filename, "rb") as f:
+                        st.download_button("Lataa tiedosto", f, file_name="kappale.mp3")
         except Exception as e:
             st.error(f"Virhe: {e}")
-            st.write("Muista katsoa terminaali, jos kyseessä on OAuth-kirjautuminen!")
+            st.write("---")
+            st.write("Jos virhe on yhä 403, YouTube on estänyt kotiverkkosi IP-osoitteen.")
+            st.write("Kokeile käyttää VPN-palvelua (esim. ProtonVPN) IP-osoitteen vaihtamiseksi.")
+    else:
+        st.warning("Syötä URL.")
