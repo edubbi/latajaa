@@ -3,10 +3,10 @@ import yt_dlp
 import os
 
 def download_audio(url):
-    # Asetukset, jotka käyttävät selaimesi evästeitä tunnistautumiseen
+    # Käytetään cookies.txt tiedostoa varmistamaan yhteys
     ydl_opts = {
         'format': 'bestaudio/best',
-        'cookiesfrombrowser': ('chrome',), 
+        'cookiefile': 'cookies.txt', 
         'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
@@ -28,11 +28,10 @@ url = st.text_input("YouTube URL:")
 if st.button("Lataa MP3"):
     if url:
         try:
-            with st.spinner("Ladataan ja muunnetaan tiedostoa (tämä voi kestää hetken)..."):
+            with st.spinner("Ladataan ja muunnetaan tiedostoa..."):
                 filename = download_audio(url)
                 st.success(f"Valmis! {filename} on ladattu.")
                 
-                # Tarjotaan tiedosto ladattavaksi
                 if os.path.exists(filename):
                     with open(filename, "rb") as f:
                         st.download_button(
@@ -44,9 +43,8 @@ if st.button("Lataa MP3"):
         except Exception as e:
             st.error(f"Virhe tapahtui: {e}")
             st.write("---")
-            st.write("Jos virhe jatkuu, kokeile seuraavia:")
-            st.write("1. Varmista, että selaimesi (Chrome/Edge) on auki.")
-            st.write("2. Kokeile vaihtaa koodin rivi 10: `('chrome',)` -> `('edge',)` jos käytät Edgeä.")
-            st.write("3. Varmista, että FFmpeg on asennettu ja toimii (komento `ffmpeg -version` terminaalissa).")
+            st.write("Tarkista nämä, jos tulee virhe:")
+            st.write("1. Onko 'cookies.txt' tallennettu samaan kansioon kuin app.py?")
+            st.write("2. Onko FFmpeg asennettu ja toiminnassa (komento `ffmpeg -version`)?")
     else:
         st.warning("Syötä kelvollinen URL.")
