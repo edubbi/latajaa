@@ -7,7 +7,7 @@ from pytubefix import YouTube
 ssl._create_default_https_context = ssl._create_unverified_context
 
 # 1. Haetaan video YouTubesta
-url = "https://www.youtube.com/watch?v=vrY1THC_NQE"
+url = "https://www.youtube.com/watch?v=kUYoefkaw30&list=RDTK4tP21mang&index=4"
 yt = YouTube(url)
 
 # Siivotaan videon nimi tiedostojärjestelmälle sopivaksi (poistetaan kielletyt merkit)
