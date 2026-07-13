@@ -34,7 +34,7 @@ def download_audio(url):
         return 'raw_audio.mp3'
 
 st.title("MP3 Lataaja + Pydub-muokkaus 🎵")
-url = st.text_input("YouTube URL:")
+url = st.text_input("https://www.youtube.com/watch?v=DTHOg30pMlE")
 
 if st.button("Lataa ja käsittele"):
     if url:
