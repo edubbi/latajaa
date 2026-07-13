@@ -3,10 +3,11 @@ import yt_dlp
 import os
 
 def download_audio(url):
-    # Lisätty user_agent, joka esiintyy tavallisena selaimena
+    # Asetukset, jotka käyttävät selaimesi evästeitä tunnistautumiseen
     ydl_opts = {
         'format': 'bestaudio/best',
-        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+        'cookiesfrombrowser': ('chrome',), 
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': 'mp3',
@@ -27,11 +28,11 @@ url = st.text_input("YouTube URL:")
 if st.button("Lataa MP3"):
     if url:
         try:
-            with st.spinner("Ladataan ja muunnetaan tiedostoa..."):
+            with st.spinner("Ladataan ja muunnetaan tiedostoa (tämä voi kestää hetken)..."):
                 filename = download_audio(url)
                 st.success(f"Valmis! {filename} on ladattu.")
                 
-                # Luetaan tiedosto Streamlit-latauspainiketta varten
+                # Tarjotaan tiedosto ladattavaksi
                 if os.path.exists(filename):
                     with open(filename, "rb") as f:
                         st.download_button(
@@ -41,7 +42,11 @@ if st.button("Lataa MP3"):
                             mime="audio/mp3"
                         )
         except Exception as e:
-            st.error(f"Virhe: {e}")
-            st.write("Vinkki: Jos virhe jatkuu, varmista että yt-dlp on päivitetty (pip install -U yt-dlp) ja FFmpeg on asennettuna.")
+            st.error(f"Virhe tapahtui: {e}")
+            st.write("---")
+            st.write("Jos virhe jatkuu, kokeile seuraavia:")
+            st.write("1. Varmista, että selaimesi (Chrome/Edge) on auki.")
+            st.write("2. Kokeile vaihtaa koodin rivi 10: `('chrome',)` -> `('edge',)` jos käytät Edgeä.")
+            st.write("3. Varmista, että FFmpeg on asennettu ja toimii (komento `ffmpeg -version` terminaalissa).")
     else:
         st.warning("Syötä kelvollinen URL.")
