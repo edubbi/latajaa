@@ -1,45 +1,56 @@
 import streamlit as st
 import yt_dlp
 import os
+from pydub import AudioSegment
+
+def process_audio(filename):
+    # Käytetään Pydubia äänen käsittelyyn
+    audio = AudioSegment.from_file(filename)
+    
+    # Esimerkki: Normalisoidaan äänenvoimakkuus (tasaa äänet)
+    normalized_audio = audio.normalize()
+    
+    # Tallennetaan muokattu versio
+    output_filename = "valmis_" + filename
+    normalized_audio.export(output_filename, format="mp3")
+    return output_filename
 
 def download_audio(url):
-    # Käytetään OAuth2-tunnistautumista.
-    # Tämä ohittaa 403-virheen, koska se käyttää virallista kirjautumista.
     ydl_opts = {
         'format': 'bestaudio/best',
+        'noplaylist': True,
         'username': 'oauth2', 
         'password': '',
-        'noplaylist': True,
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': 'mp3',
             'preferredquality': '192',
         }],
-        'outtmpl': 'song.%(ext)s',
+        'outtmpl': 'raw_audio.mp3',
     }
     
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
-        return 'song.mp3'
+        return 'raw_audio.mp3'
 
-st.title("MP3 Lataaja 🎵")
+st.title("MP3 Lataaja + Pydub-muokkaus 🎵")
 url = st.text_input("YouTube URL:")
 
-if st.button("Lataa MP3"):
+if st.button("Lataa ja käsittele"):
     if url:
         try:
-            with st.spinner("Ladataan... TÄRKEÄÄ: Katso terminaaliisi!"):
-                filename = download_audio(url)
-                if os.path.exists(filename):
-                    with open(filename, "rb") as f:
-                        st.download_button("Lataa tiedosto tästä", f, file_name="kappale.mp3")
+            with st.spinner("Ladataan ja muokataan ääntä..."):
+                # 1. Lataus
+                raw_file = download_audio(url)
+                
+                # 2. Pydub-käsittely
+                final_file = process_audio(raw_file)
+                
+                # 3. Latausmahdollisuus
+                with open(final_file, "rb") as f:
+                    st.download_button("Lataa käsitelty MP3", f, file_name="kappale.mp3")
+                    
+                st.success("Valmis!")
         except Exception as e:
             st.error(f"Virhe: {e}")
-            st.write("---")
-            st.write("### OHJE VIRHEESEEN:")
-            st.write("1. Katso terminaali-ikkunaasi (musta ikkuna, jossa koodi pyörii).")
-            st.write("2. Jos terminaalissa lukee 'Please visit https://www.google.com/device...', kopioi linkki selaimeen.")
-            st.write("3. Syötä siellä näkyvä koodi ja vahvista kirjautuminen.")
-            st.write("4. Kun olet tehnyt tämän, paina 'Lataa MP3' uudelleen.")
-    else:
-        st.warning("Syötä kelvollinen URL.")
+            st.write("Muista katsoa terminaali, jos kyseessä on OAuth-kirjautuminen!")
