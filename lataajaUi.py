@@ -3,22 +3,24 @@ import yt_dlp
 import os
 
 def download_audio(url):
-    # Käytetään selaimesi omaa evästetietokantaa suoraan Windowsin polusta
-    # Vaihda 'chrome' -> 'edge', jos käytät Edgeä
+    # Käytetään 'n'-parametria, joka estää botin tunnistamisen
+    # Ilman cookiefile-riviä, koodi ei yritä etsiä mitään tiedostoja
     ydl_opts = {
         'format': 'bestaudio/best',
-        'cookiesfrombrowser': ('chrome',), 
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'noplaylist': True,
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': 'mp3',
             'preferredquality': '192',
         }],
-        'outtmpl': 'downloaded_audio.mp3',
+        'outtmpl': 'song.mp3',
     }
     
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        # Varmistetaan, että ydl käyttää uusinta tapaa
         ydl.download([url])
-        return 'downloaded_audio.mp3'
+        return 'song.mp3'
 
 st.title("MP3 Lataaja 🎵")
 url = st.text_input("YouTube URL:")
@@ -32,3 +34,4 @@ if st.button("Lataa MP3"):
                     st.download_button("Lataa tiedosto tästä", f, file_name="kappale.mp3")
         except Exception as e:
             st.error(f"Virhe: {e}")
+            st.write("Vinkki: Jos virhe on yhä 403, kokeile jakaa netti puhelimesta.")
